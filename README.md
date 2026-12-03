@@ -15,19 +15,26 @@ A deterministic nonogram solver for the make.fun bounty
   Propagation runs to a fixed point, re-solving only lines touched by a
   change.
 - **Deterministic search.** When propagation stalls, the solver branches
-  on the unknown cell in the most determined row/column, trying the more
-  likely value first (by clue density). Search budgets are counts of
-  nodes and line solves, never the wall clock, so two runs produce
-  identical bytes.
+  on the placements of the most constrained line (or, failing that, on a
+  single cell in the most determined row/column), trying placements in a
+  deterministic order. Search budgets are counts of nodes and line solves,
+  never the wall clock, so two runs produce identical bytes.
+- **Divide and concur.** For puzzles the search cannot finish, a
+  Douglas–Rachford projection solver takes over: a real-valued belief per
+  cell, each row and column projected onto its nearest valid placement by
+  an exact min-cost DP, iterated with beta = 0.2, plus a deterministic
+  kick when the projections stop agreeing and an exact polish of the few
+  cells where they disagree. Budgets are iteration counts, never the
+  clock.
 - **Safe fallback.** If a puzzle exhausts its work budget, the solver
   still writes a well-formed grid (the propagated partial solution with
   unknowns left empty), so the instance stays answered in format.
 
 ## Local results (practice set)
 
-- Score **500,000** (5 of 10 instances solved), vs the house baseline
-  `line-guess 1.0.0` at 200,000 on the same set.
-- Full practice run takes ~14 s locally, well inside the 60 s wall
+- Score **800,000** (8 of 10 instances solved), vs the house baseline
+  `line-guess 1.0.0` at 200,000 on the same set, and vs v1's 500,000.
+- Full practice run takes ~24 s locally, well inside the 60 s wall
   budget; two consecutive runs produce byte-identical outputs.
 
 ## License
